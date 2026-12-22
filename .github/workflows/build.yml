@@ -1,0 +1,29 @@
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: python core/engine/guard.py
+      - run: cargo test -p frameforge-core
+      - run: cargo build --release -p frameforge-core
+      - uses: actions/upload-artifact@v4
+        with: { name: frameforge-cli, path: target/release/frameforge-cli.exe }
+  app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: Swatinem/rust-cache@v2
+      - run: npm install
+      - run: npx tauri icon app-icon.svg
+      - run: npx tauri build
+      - uses: actions/upload-artifact@v4
+        with: { name: FrameForge-installer, path: target/release/bundle/nsis/*.exe }
+      - uses: actions/upload-artifact@v4
+        with: { name: lockfiles, path: "Cargo.lock\npackage-lock.json" }

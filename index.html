@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FrameForge</title><link rel="stylesheet" href="/src/style.css"></head>
+<body>
+<header><strong dir="ltr">FrameForge</strong><span id="team"></span><button id="openSettings">הגדרות</button></header>
+<main>
+  <form id="briefStep" class="step">
+    <h1>איזה סרטון ניצור?</h1>
+    <label for="brief">תאר את המוצר ואת מה שהסרטון צריך להשיג</label>
+    <textarea id="brief" rows="6" required placeholder="למשל: בקבוק בושם מזכוכית כהה עם פקק זהב, סרטון קולנועי לאינסטגרם"></textarea>
+    <div class="row"><button type="button" id="pickRef">צירוף רפרנס</button><span id="refName">סרטון או תמונה, לא חובה</span><button type="button" id="clearRef" hidden>הסרה</button></div>
+    <button class="main">המשך לשאלות</button>
+  </form>
+  <form id="questionStep" class="step" hidden>
+    <h1>נדייק את הכיוון</h1>
+    <div id="questions"></div>
+    <div class="row"><button class="main">המשך</button><button type="button" id="skip">מספיק, צור את הסרטון</button></div>
+  </form>
+  <section id="workStep" class="step" hidden>
+    <h1 id="workTitle">עובדים על זה</h1>
+    <p id="now" role="status"></p>
+    <progress id="bar" max="1" aria-label="התקדמות"></progress>
+    <div id="stage"></div>
+    <div class="row"><button id="cancel">ביטול</button><button id="folder" hidden>פתיחת התיקייה</button><button id="again" class="main" hidden>סרטון חדש</button><button id="retry" class="main" hidden>ניסיון נוסף</button></div>
+    <details><summary>יומן ההפקה</summary><ol id="log"></ol></details>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <h2 id="settingsTitle">הגדרות</h2>
+    <fieldset><legend>איך המודלים עובדים</legend>
+      <label><input type="radio" name="mode" value="solo">מודל ראשי בלבד</label>
+      <label><input type="radio" name="mode" value="collab">שיתוף פעולה: העוזר משפר את התוכנית, יוצר את הסאונד ובודק את התמונה</label>
+      <label><input type="radio" name="mode" value="assist">עוזר ברקע: בודק את התמונה בלבד, חוסך טוקנים</label>
+    </fieldset>
+    <div class="grid" id="models"></div>
+    <fieldset><legend>סוכן רקע</legend>
+      <label><input type="checkbox" id="research">מחקר מקדים דרך OpenCode</label>
+      <label>מודל המחקר<input id="researchModel" list="ocModels" dir="ltr"></label><datalist id="ocModels"></datalist>
+    </fieldset>
+    <fieldset><legend>רינדור</legend>
+      <label><input type="radio" name="render" value="colab">Google Colab, ומעבר אוטומטי למחשב כשהוא לא זמין</label>
+      <label><input type="radio" name="render" value="local">תמיד במחשב הזה</label>
+      <div class="grid"><label>איכות<select id="samples"><option value="48">מהירה</option><option value="96">גבוהה</option><option value="256">מרבית</option></select></label>
+      <label>סבבי ביקורת<select id="rounds"><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div>
+    </fieldset>
+    <fieldset><legend>כלים מותקנים</legend><ul id="tools"></ul></fieldset>
+    <p id="settingsError" class="error" role="alert"></p>
+    <div class="row"><button class="main" id="save" type="button">שמירה</button><button>סגירה</button></div>
+  </form>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
