@@ -20,7 +20,7 @@ const EFFORT = [["low", "נמוך"], ["medium", "בינוני"], ["high", "גב�
 const MAX_ROUNDS = 2;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) => {
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids);
   return e;
