@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use frameforge_core::{command, produce, tools, which, Ctx, Settings, Tool};
+use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -55,6 +56,30 @@ fn new_project(app: AppHandle) -> Res<String> {
     Ok(d.display().to_string())
 }
 
+/// Finished films, newest first.
+#[tauri::command]
+fn library(app: AppHandle) -> Res<Vec<Value>> {
+    let Ok(entries) = std::fs::read_dir(root(&app)?) else { return Ok(vec![]) };
+    let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|d| d.join("film.mp4").is_file()).collect();
+    dirs.sort();
+    Ok(dirs.iter().rev().filter_map(|d| {
+        let poster = Some(d.join("poster.jpg")).filter(|p| p.is_file());
+        Some(json!({"dir": d, "film": d.join("film.mp4"), "poster": poster, "plan": read_plan(d).ok()?}))
+    }).collect())
+}
+
+fn read_plan(dir: &Path) -> Res<Value> {
+    let s = std::fs::read_to_string(dir.join("plan.json")).map_err(|e| e.to_string())?;
+    serde_json::from_str(&s).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn get_plan(app: AppHandle, dir: String) -> Res<Value> {
+    let dir = PathBuf::from(dir);
+    if !dir.starts_with(root(&app)?) { return Err("תיקיית פרויקט לא חוקית".into()); }
+    read_plan(&dir)
+}
+
 async fn work<T: Send + 'static>(app: AppHandle, dir: String, f: impl FnOnce(&Ctx) -> Res<T> + Send + 'static) -> Res<T> {
     let dir = PathBuf::from(dir);
     if !dir.starts_with(root(&app)?) { return Err("תיקיית פרויקט לא חוקית".into()); }
@@ -105,7 +130,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Current::default())
         .invoke_handler(tauri::generate_handler![get_settings, save_settings, list_tools, opencode_models, new_project,
-            analyze, questions, make_film, cancel, open_folder])
+            library, get_plan, analyze, questions, make_film, cancel, open_folder])
         .on_window_event(|w, e| {
             // Closing the window must not leave Blender or a model running.
             if let tauri::WindowEvent::CloseRequested { api, .. } = e {

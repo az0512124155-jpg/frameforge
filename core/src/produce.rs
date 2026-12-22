@@ -254,6 +254,7 @@ fn finish(ctx: &Ctx, plan: &Value) -> Res<PathBuf> {
         "-t", &plan["duration"].to_string(), "-movflags", "+faststart", "film.mp4"])?;
     let film = ctx.dir.join("film.mp4");
     check_length(ctx, &film, plan)?;
+    ffmpeg(ctx, &["-ss", &(plan["duration"].as_f64().unwrap() * 0.6).to_string(), "-i", "film.mp4", "-frames:v", "1", "-vf", "scale=640:-2", "-update", "1", "poster.jpg"])?;
     ctx.show("done", "הסרטון מוכן", &film);
     Ok(film)
 }
